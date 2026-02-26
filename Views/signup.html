@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Signup</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+  <div class="container">
+    <h1>Sign Up</h1>
+
+    <form id="signupForm">
+      <label>Email</label>
+      <input type="email" id="email">
+      <small id="emailError" class="error"></small>
+
+      <label>Password</label>
+      <input type="password" id="password">
+      <small id="passwordError" class="error"></small>
+
+      <label>Confirm Password</label>
+      <input type="password" id="confirmPassword">
+      <small id="confirmError" class="error"></small>
+
+      <button type="submit">Sign Up</button>
+
+      <p>Already have an account? <a href="/login">Login</a></p>
+    </form>
+  </div>
+
+ <script>
+const form = document.getElementById("signupForm");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const confirmPassword = document.getElementById("confirmPassword").value.trim();
+
+  const emailError = document.getElementById("emailError");
+  const passwordError = document.getElementById("passwordError");
+  const confirmError = document.getElementById("confirmError");
+
+  emailError.textContent = "";
+  passwordError.textContent = "";
+  confirmError.textContent = "";
+
+  let valid = true;
+
+  // Email validation
+  if (!email) {
+    emailError.textContent = "Email is required";
+    valid = false;
+  }
+
+  // Password validation
+  if (!password) {
+    passwordError.textContent = "Password is required";
+    valid = false;
+  } else {
+    const strongPassword = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+    if (!strongPassword.test(password)) {
+      passwordError.textContent = "Password must include uppercase, lowercase, number and special character";
+      valid = false;
+    }
+  }
+
+  // Confirm password
+  if (!confirmPassword) {
+    confirmError.textContent = "Confirm password is required";
+    valid = false;
+  } else if (password !== confirmPassword) {
+    confirmError.textContent = "Passwords do not match";
+    valid = false;
+  }
+
+  if (!valid) return;
+
+  try {
+    const res = await fetch("/api/users/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const result = await res.json();
+
+    if (!result.success) {
+      if (result.field === "email") emailError.textContent = result.message;
+      else passwordError.textContent = result.message;
+    } else {
+      const successMsg = document.createElement("p");
+      successMsg.style.color = "green";
+      successMsg.textContent = "Signup successful! Redirecting to login...";
+      form.prepend(successMsg);
+
+      setTimeout(() => {
+        window.location.href = "/login";
+      }, 1500);
+    }
+  } catch (err) {
+    alert("Server error. Try again later.");
+    console.error(err);
+  }
+});
+</script>
+</body>
+</html>

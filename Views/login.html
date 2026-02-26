@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+  */* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Full page */
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f4f6f9;
+}
+
+/* Center wrapper */
+.container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Login box */
+form {
+    width: 350px;
+    background: #ffffff;
+    padding: 30px 35px;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Heading */
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+/* Labels */
+label {
+    font-weight: 600;
+    color: #444;
+    display: block;
+    margin-top: 12px;
+}
+
+/* Inputs */
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #667eea;
+}
+
+/* Button */
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 18px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #5a67d8;
+}
+
+/* Error messages */
+.error {
+    color: red;
+    font-size: 13px;
+    margin-top: 4px;
+    display: block;
+}
+
+/* Bottom text */
+p {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+p a {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+p a:hover {
+    text-decoration: underline;
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Login</h1>
+
+    <form id="loginForm">
+      <label>Email</label>
+      <input type="email" id="email">
+      <small id="emailError" class="error"></small>
+
+      <label>Password</label>
+      <input type="password" id="password">
+      <small id="passwordError" class="error"></small>
+
+      <button type="submit">Login</button>
+      <small id="loginError" class="error"></small>
+
+      <p>Don't have an account? <a href="/signup">Sign Up</a></p>
+    </form>
+  </div>
+
+  <script>
+const loginForm = document.getElementById("loginForm");
+const emailError = document.getElementById("emailError");
+const passwordError = document.getElementById("passwordError");
+const loginError = document.getElementById("loginError");
+
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  // Clear previous errors
+  emailError.textContent = "";
+  passwordError.textContent = "";
+  loginError.textContent = "";
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  let valid = true;
+  if (!email) { emailError.textContent = "Email is required"; valid = false; }
+  if (!password) { passwordError.textContent = "Password is required"; valid = false; }
+  if (!valid) return;
+
+  try {
+    const res = await fetch("/api/users/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const result = await res.json();
+
+    if (!result.success) {
+      // Show blocked or other backend messages properly
+      if(result.field === "email") {
+        emailError.textContent = result.message;  // blocked user will show here
+        emailError.style.color = "red";           // force red color
+      } else if(result.field === "password") {
+        passwordError.textContent = result.message;
+        passwordError.style.color = "red";
+      } else {
+        loginError.textContent = result.message;
+      }
+    } else {
+      window.location.href = result.redirect || "/home";
+    }
+
+  } catch(err) {
+    console.error(err);
+    loginError.textContent = "Server error. Try again later.";
+  }
+});
+  </script>
+</body>
+</html>
